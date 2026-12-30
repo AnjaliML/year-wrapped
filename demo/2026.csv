@@ -1,0 +1,11 @@
+kind,seconds,label,main,detail,asset,lat,lon,start
+title,2.4,,2026,Alex Vale,,,,
+place,3.6,JAN,Lisbon,Portugal,lisbon.jpg,38.72,-9.14,
+place,3.5,MAR,Porto,Portugal,porto.jpg,41.15,-8.61,
+stat,2.5,ON FOOT,312 km,Walking,,,,
+place,3.7,JUN,Bergen,Norway,bergen.jpg,60.39,5.32,
+stat,2.4,CODE,48,Pull requests,,,,
+place,3.7,SEP,Kyoto,Japan,kyoto.jpg,35.01,135.77,
+stat,2.6,5 KM,24:08,Running,,,,
+place,3.7,DEC,Vancouver,Canada,vancouver.jpg,49.28,-123.12,
+end,2.4,,2026,Alex Vale,,,,
