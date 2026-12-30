@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-GB"
+early_access: false
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  path_filters:
+    - "!demo/*.jpg"
+    - "!demo/2026.mp4"
+    - "!resources/*.png"
