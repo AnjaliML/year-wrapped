@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'">
+<title>@CUT@ · Year Wrapped</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f1e7;color:#163b3a;font:16px/1.4 system-ui;margin:0 auto;width:min(93vw,1100px)}
+header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid;gap:12px;margin:20px 0 24px}
+h1{font:normal clamp(32px,4.8vw,56px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:4px 0 16px}
+time,header span{font:13px monospace;letter-spacing:.02em;color:#963d21}
+main{display:grid;grid-template-columns:clamp(242px,37vh,430px) minmax(0,1fr);gap:5vw}
+section{align-self:start;position:sticky;top:14px}
+video{display:block;background:#0c2531;width:100%;aspect-ratio:9/16;border-radius:6px}
+nav{display:flex;flex-wrap:wrap;gap:7px 15px;padding:11px 0}
+a{color:inherit;text-underline-offset:3px;font-size:14px}
+button{background:none;color:inherit;cursor:pointer;border:0;font:normal 23px/1.15 Georgia,serif;padding:16px 7px;display:grid;grid-template-columns:68px 1fr;width:100%;text-align:left;border-bottom:1px solid #c9bfb0;overflow-wrap:anywhere}
+time{padding-top:5px}
+button[aria-current=true]{color:#993e1f;background:#efe6d6}
+small{display:block;color:#314e49;font:15px/1.46 system-ui;margin-top:6px}
+small:empty{display:none}
+.caption{color:#505c58;font-size:14px}
+.caption b{display:inline-block;font-size:10px;letter-spacing:.04em;border:1px solid;border-radius:3px;padding:0 3px;margin-right:3px;vertical-align:1px}
+a:hover,button:hover{color:#aa4128}
+button:focus-visible,a:focus-visible{outline:3px solid #a74227}
+@media(max-width:700px){
+main{display:block} section{position:static;margin:auto;width:min(81vw,35dvh)}
+header{margin:10px 0} header span{font-size:11px}h1{margin-bottom:8px}
+button{font-size:20px;grid-template-columns:55px 1fr}small{font-size:14px}}
+#controls{display:flex;align-items:center;gap:7px;margin-top:10px}
+#controls[hidden]{display:none}
+#controls input{min-width:42px;flex:1;accent-color:#963d21}
+#controls button{display:inline-block;padding:6px 2px;font:14px system-ui;width:auto;border:0;color:#163b3a}
+#toggle{min-width:41px}#volume{min-width:47px}
+#controls output{font:12px monospace}
+video{cursor:pointer}
+@media(max-height:730px) and (min-width:701px){header{margin:10px 0}h1{font-size:42px;margin-bottom:8px}nav{padding:5px 0}#controls{margin-top:4px}}
+</style>
+<header><h1>Year Wrapped</h1><span>@CUT@ · Local review</span></header>
+<main>
+<section><video controls playsinline preload="metadata" aria-label="@CUT@ film" src="@FILM@"></video>
+<div id="controls" hidden>
+<button id="toggle" type="button">Play</button>
+<output id="elapsed" aria-label="Elapsed time">0:00</output>
+<input id="seek" aria-label="Seek" type="range" value="0" min="0" max="1" step="0.03333333">
+<button id="volume" type="button">Mute</button>
+<button id="expand" type="button" aria-label="Full screen" title="Full screen">⛶</button>
+</div>
+<nav aria-label="Files">@LINKS@</nav></section>
+<div id="chapters" aria-label="Scenes">@SCENES@</div>
+</main>
+<script>
+const player=document.querySelector("video"), list=[...document.querySelectorAll("#chapters button")]
+const control=id=>document.getElementById(id)
+const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")
+const seek=control("seek")
+function sync(){
+  const length=player.duration
+  if(Number.isFinite(length))seek.max=length
+  seek.value=player.currentTime
+  control("elapsed").textContent=clock(player.currentTime)
+  control("toggle").textContent=player.paused?"Play":"Pause"
+  control("volume").textContent=player.muted?"Unmute":"Mute"
+}
+for(const event of ["loadedmetadata","play","pause","ended","timeupdate","volumechange"])player.addEventListener(event,sync)
+function play(){player.play().catch(()=>{player.controls=true})}
+control("toggle").onclick=()=>player.paused?play():player.pause()
+player.onclick=()=>{if(!player.controls)control("toggle").click()}
+control("volume").onclick=()=>{player.muted=!player.muted}
+seek.oninput=()=>{player.currentTime=Number(seek.value)}
+control("expand").onclick=async()=>{
+  try{
+    if(player.requestFullscreen)await player.requestFullscreen()
+    else if(player.webkitEnterFullscreen)player.webkitEnterFullscreen()
+    else player.controls=true
+  }catch{player.controls=true}
+}
+document.addEventListener("fullscreenchange",()=>{player.controls=document.fullscreenElement===player})
+for(const item of list)item.addEventListener("click",()=>{
+  player.currentTime=Number(item.dataset.at)/30+.005
+  play()
+  if(matchMedia("(max-width:700px)").matches)player.scrollIntoView({block:"start"})
+})
+player.addEventListener("timeupdate",()=>{
+  const now=Math.floor(player.currentTime*30+.001)
+  let active=list[0]
+  for(const b of list)if(Number(b.dataset.at)<=now)active=b
+  for(const item of list)item.setAttribute('aria-current',String(item===active))
+})
+sync()
+player.controls=false
+control("controls").hidden=false
+</script>
+</html>
